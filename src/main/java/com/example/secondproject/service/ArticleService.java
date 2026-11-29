@@ -2,6 +2,7 @@ package com.example.secondproject.service;
 
 import com.example.secondproject.dto.ArticleDto;
 import com.example.secondproject.entity.Article;
+import com.example.secondproject.exception.ResourceNotFoundException;
 import com.example.secondproject.repository.ArticleRepository;
 import com.example.secondproject.repository.CommentRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -31,13 +32,13 @@ public class ArticleService {
     public ArticleDto show(Long id) {
         return articleRepository.findById(id)
                 .map(article -> ArticleDto.createArticleDto(article))
-                .orElse(null);
+                .orElseThrow(() -> new ResourceNotFoundException("게시글이 없습니다. id=" + id));
     }
 
     public ArticleDto create(ArticleDto dto) {
         Article article = dto.toEntity();
         if (article.getId() != null) {
-            return null;    // 컨트롤러가 400 응답
+            throw new IllegalArgumentException("게시글 생성 실패! id는 입력하지 않아야 합니다.");
         }
         Article created = articleRepository.save(article);
         return ArticleDto.createArticleDto(created);
@@ -50,10 +51,11 @@ public class ArticleService {
         // 2. 타깃 조회하기
         Article target = articleRepository.findById(id).orElse(null);
         // 3. 잘못된 요청 처리하기
-        if (target == null || !id.equals(article.getId())) {      // != 을 사용하면 id가 -128 ~ 127 까진 정상 작동하지만 범위를 벗어나면 값이 같아도 다르다고 판단함, 고로 equals를 사용하는 것이 안전하다.
-            // 400, 잘못된 요청 응답!
-            log.info("잘못된 요청! id: {}, article: {}", id, article.toString());
-            return null;
+        if(target == null) {
+            throw new ResourceNotFoundException("게시글 수정 실패! 대상 게시글이 없습니다. id=" + id);
+        }
+        if(!id.equals(article.getId())) {       // != 을 사용하면 id가 -128 ~ 127 까진 정상 작동하지만 범위를 벗어나면 값이 같아도 다르다고 판단함, 고로 equals를 사용하는 것이 안전하다.
+            throw new IllegalArgumentException("게시글 수정 실패! 주소의 id와 본문의 id가 다릅니다.");
         }
         // 4. 업데이트 및 정상 응답(200)하기
         target.patch(article);
@@ -67,7 +69,7 @@ public class ArticleService {
         Article target = articleRepository.findById(id).orElse(null);
         // 2. 잘못된 요청 처리하기
         if (target == null) {
-            return null;
+            throw new ResourceNotFoundException("게시글 삭제 실패! 대상 게시글이 없습니다. id=" + id);
         }
         // 3. 댓글 먼저 삭제하기
         commentRepository.deleteAll(commentRepository.findByArticleId(id));
