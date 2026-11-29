@@ -2,6 +2,7 @@ package com.example.secondproject.controller;
 
 import com.example.secondproject.dto.ArticleDto;
 import com.example.secondproject.dto.CommentDto;
+import com.example.secondproject.exception.ResourceNotFoundException;
 import com.example.secondproject.service.ArticleService;
 import com.example.secondproject.service.CommentService;
 import lombok.extern.slf4j.Slf4j;
@@ -31,9 +32,11 @@ public class ArticleController {
     public String show(@PathVariable Long id, Model model, RedirectAttributes rttr) {
         log.info("id = " + id);   // id를 잘 받았는지 확인하는 로그 찍기
         // 1. id를 조회해 데이터 가져오기
-        ArticleDto articleDto = articleService.show(id);
         // 1-1. 게시글이 없으면(삭제됨/잘못된 id) 목록 페이지로 리다이렉트
-        if (articleDto == null) {
+        ArticleDto articleDto;
+        try {
+            articleDto = articleService.show(id);
+        } catch (ResourceNotFoundException e) {
             rttr.addFlashAttribute("msg", "존재하지 않는 게시글입니다.");
             return "redirect:/articles";
         }
@@ -58,9 +61,11 @@ public class ArticleController {
     @GetMapping("/articles/{id}/edit")
     public String edit(@PathVariable Long id, Model model, RedirectAttributes rttr) {
         // 수정할 데이터 가져오기
-        ArticleDto articleDto = articleService.show(id);
+        ArticleDto articleDto;
         // 1-1. 데이터가 없으면(삭제됨/잘못된 id) 목록 페이지로 리다이렉트
-        if (articleDto == null) {
+        try {
+            articleDto = articleService.show(id);
+        } catch (ResourceNotFoundException e) {
             rttr.addFlashAttribute("msg", "존재하지 않는 게시글입니다.");
             return "redirect:/articles";
         }
