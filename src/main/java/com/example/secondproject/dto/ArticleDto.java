@@ -1,10 +1,12 @@
 package com.example.secondproject.dto;
 
 import com.example.secondproject.entity.Article;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
+import jakarta.validation.constraints.NotBlank;
 
 @AllArgsConstructor     // title과 content를 매개변수로 하는 생성자를 자동생성
 @ToString
@@ -12,8 +14,15 @@ import lombok.ToString;
 @Getter                 // 객체 -> JSON 변환, mustache의 {{title}} 출력 시 필요
 
 public class ArticleDto {
+
     private Long id;
+
+    @NotBlank(message = "제목을 입력해 주세요.")
+    @Size(max = 100, message = "제목은 100자 이하로 입력해 주세요.")
     private String title;   // 제목을 받을 필드
+
+    @NotBlank(message = "내용을 입력해 주세요.")
+    @Size(max=255, message = "내용은 255자 이하로 입력해 주세요.")
     private String content; // 내용을 받을 필드
 
 
