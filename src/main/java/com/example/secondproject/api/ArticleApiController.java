@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -29,29 +30,24 @@ public class ArticleApiController {
 
     // POST
     @PostMapping("/api/articles")
-    public ResponseEntity<ArticleDto> create(@RequestBody ArticleDto dto) {
+    public ResponseEntity<ArticleDto> create(@Valid @RequestBody ArticleDto dto) {      // @Valid는 RequestBody 실행 후 DTO에 적어 둔 규칙대로 검사한다.
         ArticleDto created = articleService.create(dto);
-        return (created != null) ?
-                ResponseEntity.status(HttpStatus.OK).body(created) :
-                ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        return ResponseEntity.ok(created);
+
     }
 
     // PATCH
     @PatchMapping("/api/articles/{id}")
-    public ResponseEntity<ArticleDto> update(@PathVariable Long id, @RequestBody ArticleDto dto) {        // ResponseEntity 는 상태코드를 같이 반환해준다. 위 코드들도 바꿔주는 것이 원칙.
+    public ResponseEntity<ArticleDto> update(@PathVariable Long id, @Valid @RequestBody ArticleDto dto) {        // ResponseEntity 는 상태코드를 같이 반환해준다. 위 코드들도 바꿔주는 것이 원칙.
         ArticleDto updated = articleService.update(id, dto);
-        return (updated != null) ?
-                ResponseEntity.status(HttpStatus.OK).body(updated) :
-                ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        return ResponseEntity.ok(updated);
     }
 
     // DELETE
     @DeleteMapping("/api/articles/{id}")
     public ResponseEntity<ArticleDto> delete(@PathVariable Long id) {
         ArticleDto deleted = articleService.delete(id);
-        return (deleted != null) ?
-                ResponseEntity.status(HttpStatus.OK).body(deleted) :
-                ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        return ResponseEntity.ok(deleted);
     }
 
     @PostMapping("/api/transaction-test")
