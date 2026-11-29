@@ -18,15 +18,20 @@ repositories {
 }
 
 dependencies {
-	// PostgreSQL 드라이버 추가!
-	runtimeOnly 'org.postgresql:postgresql'
 	compileOnly 'org.projectlombok:lombok'	// 롬복 설치하기
 	annotationProcessor 'org.projectlombok:lombok' // 롬복 설치하기
 	implementation 'org.springframework.boot:spring-boot-h2console'
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	implementation 'org.springframework.boot:spring-boot-starter-mustache'
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
-	runtimeOnly 'com.h2database:h2'
+	// runtimeOnly 'com.h2database:h2'  H2 비활성화
+
+	// PostgreSQL 드라이버 추가!
+	runtimeOnly 'org.postgresql:postgresql'
+
+	// 검증 의존성 추가
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+
 	testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-mustache-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
