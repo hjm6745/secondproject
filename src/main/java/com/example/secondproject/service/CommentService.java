@@ -54,7 +54,7 @@ public class CommentService {
     public CommentDto update(Long id, CommentDto dto) {
         // 1. 댓글 조회 및 예외 발생
         Comment target = commentRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("댓글 수정 실패! 대상 게시글이 없습니다."));
+                .orElseThrow(() -> new ResourceNotFoundException("댓글 수정 실패! 대상 댓글이 없습니다."));
         // 2. 댓글 수정
         target.patch(dto);
         // 3. DB로 갱신
@@ -67,7 +67,7 @@ public class CommentService {
     public CommentDto delete(Long id) {
         // 1. 댓글 조회 및 예외 발생
         Comment target = commentRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("댓글 삭제 실패! 대상 게시글이 없습니다."));
+                .orElseThrow(() -> new ResourceNotFoundException("댓글 삭제 실패! 대상 댓글이 없습니다."));
         // 2. 댓글 삭제
         commentRepository.delete(target);
         // 3. 삭제 댓글을 DTO로 변환 및 반환
