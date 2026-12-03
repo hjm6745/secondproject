@@ -11,17 +11,29 @@
 | REST API (CRUD) | 완료 | Article CRUD, 응답 DTO 적용, 수정·삭제 fetch 비동기 처리 |
 | PostgreSQL 연동 | 진행 중 | 드라이버·접속 설정 완료(ddl-auto=update), H2 제거. 초기 데이터 방식 미정, 비밀번호 환경 변수 처리 필요 |
 | 입력값 검증·예외 처리 | 완료 | Bean Validation(@Valid), @RestControllerAdvice 전역 처리, 400/404/500 구분 |
-| JWT 로그인 | 예정 | 신선영 책 8~9장 참고 |
+| JWT 로그인 | 진행 중 | 계획 확정(아래 다음 할 일 0~9). HttpOnly 쿠키, 쓰기는 로그인 필요, 수정·삭제는 작성자만. 신선영 책 8~9장 참고 |
 | Docker 배포 | 예정 | |
 | AI 서비스 연동 | 예정 | |
 
 ## 다음 할 일
-1. DB 비밀번호를 `${DB_PASSWORD}` 환경 변수로 분리하고 비밀번호 변경 (현재 파일에 값이 남아 있고 커밋에 포함됨)
-2. 댓글 수정·삭제 예외 메시지 수정: "대상 게시글이 없습니다" → "대상 댓글이 없습니다" (CommentService)
-3. PostgreSQL 연동 마무리: 초기 데이터 넣는 방법 정하기 (data.sql 비활성 상태)
-4. Spring Security + JWT 로그인 추가
-5. Docker로 배포 (PostgreSQL 컨테이너 포함)
-6. AI 서비스 연동
+### JWT 로그인 (단계마다 실행 확인 후 커밋)
+0. 사전 정리: DB 비밀번호 `${DB_PASSWORD}` 분리·변경 (현재 파일에 값이 남아 있고 커밋에 포함됨), CommentService update·delete 메시지 "대상 게시글이 없습니다" → "대상 댓글이 없습니다"
+1. Spring Security 의존성 추가 → 모든 요청이 막히는지 확인
+2. Member 엔티티·MemberRepository(email unique, password, nickname, role) → 테이블 생성 확인
+3. SecurityConfig: SecurityFilterChain(Security 7 람다 DSL), STATELESS, 조회·회원가입·로그인 permitAll, BCrypt PasswordEncoder
+4. 회원가입: SignupRequest 검증, AuthService.signup(@Transactional), 이메일 중복 409(DuplicateResourceException), signup.mustache
+5. JWT: jjwt 0.12.x, `jwt.secret=${JWT_SECRET}`, JwtProvider(생성·검증)
+6. 로그인/로그아웃: 비밀번호 확인 후 HttpOnly 쿠키(SameSite=Lax) 발급, 로그아웃은 Max-Age=0, login.mustache
+7. JwtAuthenticationFilter(OncePerRequestFilter): 쿠키 토큰 검증 → SecurityContext 저장
+8. 401/403을 ErrorResponse 형식 JSON으로(EntryPoint, AccessDeniedHandler), CSRF 토큰 설정
+9. Article·Comment에 작성자(@ManyToOne Member) 연결, 작성자만 수정·삭제(403), 본인 글만 버튼 노출
+
+### 이후
+- PostgreSQL 초기 데이터 넣는 방법 정하기 (data.sql 비활성 상태)
+- 테스트 코드 정리 (null 기대 테스트가 예외 방식과 맞지 않아 build 실패 가능)
+- 리프레시 토큰
+- Docker로 배포 (PostgreSQL 컨테이너 포함)
+- AI 서비스 연동
 
 ## 결정 사항
 - 2026-11-26 구현 순서: PostgreSQL 교체 → JWT 로그인 → Docker 배포 — 홍팍 책 프로젝트를 기반으로 확장하기 위해
@@ -32,8 +44,14 @@
 - 2026-11-30 에러 응답은 `@RestControllerAdvice(basePackages = api)` 한 곳에서 `ErrorResponse(status, message, errors)` 형식으로 — 응답 모양 통일. Mustache 화면 컨트롤러는 제외하고 try-catch로 리다이렉트 처리
 - 2026-11-30 "대상 없음"은 직접 만든 `ResourceNotFoundException`(404), 잘못된 요청은 `IllegalArgumentException`(400) — 서비스가 null을 반환하면 원인을 구분할 수 없기 때문
 - 2026-11-30 테스트 코드는 H2 제거 이후 사용하지 않음
+- 2026-12-03 JWT는 HttpOnly 쿠키에 보관 — JS가 토큰을 읽지 못하게 해 XSS로 탈취되는 것을 막기 위해. 대신 쿠키가 자동 전송되므로 CSRF 대비 필요
+- 2026-12-03 권한 범위: 조회는 공개, 작성은 로그인, 수정·삭제는 작성자 본인만 — 일반 게시판 구조
+- 2026-12-03 회원 엔티티 이름은 Member — `user`는 PostgreSQL 예약어라 테이블명 충돌
+- 2026-12-03 Spring Security 7(Boot 4)은 람다 DSL만 지원, jjwt는 0.12.x 사용 — 책(Boot 3) 예제와 설정·API가 다름
 
 ## 작업 기록
+### 2026-12-03
+- 예외 처리 흐름·@Transactional 정리, JWT 로그인 구현 계획 수립
 ### 2026-11-30
 - 입력값 검증 추가: validation 의존성, DTO 검증 규칙·메시지, 컨트롤러 `@Valid`
 - 전역 예외 처리: exception 패키지(ErrorResponse, ResourceNotFoundException, GlobalExceptionHandler)
