@@ -1,0 +1,45 @@
+{{>layouts/header}}
+<form class="container">
+    <div class="mb-3">
+        <label class="form-label">이메일</label>
+        <input type="email" class="form-control" id="signup-email">
+    </div>
+    <div class="mb-3">
+        <label class="form-label">비밀번호</label>
+        <input type="email" class="form-control" id="signup-password">
+    </div>
+    <div class="mb-3">
+        <label class="form-label">닉네임</label>
+        <input type="email" class="form-control" id="signup-nickname">
+    </div>
+    <button type="button" class="btn btn-primary" id="signup-btn">가입하기</button>
+    <a href="/articles">Back</a>
+</form>
+
+<script>
+    {
+        document.querySelector('#signup-btn').addEventListener("click", function() {
+            const request = {
+                email: document.querySelector("#signup-email").value,
+                password: document.querySelector("#signup-password").value,
+                nickname: document.querySelector("#signup-nickname").value
+            };
+            fetch("/api/auth/signup", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(request)
+            }).then(async response => {
+                const body = await response.json();     // 성공이든 실패든 JSON이 옴 (ErrorResponse)
+                if (!response.ok) {
+                    // 400이면 errors 맵의 메시지들, 409면 message
+                    const detail = Object.values(body.errors || {}).join("\n");
+                    alert(detail || body.message);
+                    return;
+                }
+                alert(body.nickname + "님, 가입이 완료됐습니다.");
+                window.location.href = "/articles";
+            })
+        })
+    }
+</script>
+{{>layouts/footer}}
