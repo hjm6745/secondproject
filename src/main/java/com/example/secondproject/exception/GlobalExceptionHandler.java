@@ -23,6 +23,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
     }
 
+    @ExceptionHandler(DuplicateResourceException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicate(DuplicateResourceException e) {    // 이메일 중복 시 409
+        ErrorResponse body = new ErrorResponse(409, e.getMessage(), Map.of());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> methodArgumentNotValid(MethodArgumentNotValidException e) {   // @Valid 검증 실패 시
         Map<String, String> errors = new HashMap<>();       // HashMap을 사용하는 이유: Map.of()로 만든 Map은 읽기 전용이라 put을 하면 오류가 발생
