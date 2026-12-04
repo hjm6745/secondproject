@@ -11,7 +11,7 @@
 | REST API (CRUD) | 완료 | Article CRUD, 응답 DTO 적용, 수정·삭제 fetch 비동기 처리 |
 | PostgreSQL 연동 | 진행 중 | 드라이버·접속 설정 완료(ddl-auto=update), H2 제거. 비밀번호 `${DB_PASSWORD}` 분리 완료. 초기 데이터 방식 미정 |
 | 입력값 검증·예외 처리 | 완료 | Bean Validation(@Valid), @RestControllerAdvice 전역 처리, 400/404/500 구분 |
-| JWT 로그인 | 진행 중 | 0~3단계 완료(Security 추가, Member 엔티티, SecurityConfig), 다음은 4단계 회원가입. HttpOnly 쿠키, 쓰기는 로그인 필요, 수정·삭제는 작성자만. 신선영 책 8~9장 참고 |
+| JWT 로그인 | 진행 중 | 0~4단계 완료(Security 추가, Member 엔티티, SecurityConfig, 회원가입), 다음은 5단계 JwtProvider. HttpOnly 쿠키, 쓰기는 로그인 필요, 수정·삭제는 작성자만. 신선영 책 8~9장 참고 |
 | Docker 배포 | 예정 | |
 | AI 서비스 연동 | 예정 | |
 
@@ -21,7 +21,7 @@
 1. (완료) Spring Security 의존성 추가 → 모든 요청이 막히는지 확인
 2. (완료) Member 엔티티·MemberRepository(email unique, password, nickname, role) → 테이블 생성 확인
 3. (완료) SecurityConfig: SecurityFilterChain(Security 7 람다 DSL), STATELESS, BCrypt PasswordEncoder. 조회는 GET만 공개(`/articles/{id:\\d+}`), 회원가입·로그인·`/error` 공개, 기본은 잠금(`anyRequest().authenticated()`), CSRF 임시 비활성
-4. 회원가입: SignupRequest 검증, AuthService.signup(@Transactional), 이메일 중복 409(DuplicateResourceException), signup.mustache
+4. (완료) 회원가입: SignupRequest 검증, AuthService.signup(@Transactional), 이메일 중복 409(DuplicateResourceException), signup.mustache
 5. JWT: jjwt 0.12.x, `jwt.secret=${JWT_SECRET}`, JwtProvider(생성·검증)
 6. 로그인/로그아웃: 비밀번호 확인 후 HttpOnly 쿠키(SameSite=Lax) 발급, 로그아웃은 Max-Age=0, login.mustache
 7. JwtAuthenticationFilter(OncePerRequestFilter): 쿠키 토큰 검증 → SecurityContext 저장
@@ -53,8 +53,12 @@
 - 2026-12-03 `/articles/{id:\\d+}` 숫자 제한 — `{id}`가 `/articles/new`까지 잡아 글쓰기 화면이 공개되는 것을 막기 위해
 - 2026-12-03 CSRF는 4단계 POST를 위해 임시 비활성, 8단계에서 쿠키 방식에 맞게 재활성
 - 2026-12-03 Member는 UserDetails를 구현하지 않음 — 로그인 API에서 passwordEncoder.matches로 직접 비교하고 이후는 JWT로 판단
+- 2026-12-04 요청·응답 DTO는 record로 분리, 응답에 password 제외 — 엔티티를 그대로 반환하면 비밀번호 해시가 노출되기 때문
+- 2026-12-04 새 코드는 생성자 주입(@RequiredArgsConstructor + final) — 주입 누락을 컴파일 시점에 잡기 위해
 
 ## 작업 기록
+### 2026-12-04
+- 4단계: DuplicateResourceException(409) 핸들러, SignupRequest/SignupResponse(record), AuthService.signup, POST /api/auth/signup(201), signup.mustache
 ### 2026-12-03
 - 예외 처리 흐름·@Transactional 정리, JWT 로그인 구현 계획 수립
 - 0단계: DB 비밀번호 환경 변수 분리, 댓글 예외 메시지 수정
