@@ -53,4 +53,11 @@ public class JwtProvider {
             return false;
         }
     }
+
+    // 토큰을 담을 쿠키 이름
+    public static final String ACCESS_TOKEN_COOKIE = "accessToken";
+    // 쿠키의 만료시간
+    public long getExpirationSeconds() {
+        return expirationMs / 1000;
+    }
 }
