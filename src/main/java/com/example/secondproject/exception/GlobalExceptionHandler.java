@@ -28,6 +28,11 @@ public class GlobalExceptionHandler {
         ErrorResponse body = new ErrorResponse(409, e.getMessage(), Map.of());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
+    @ExceptionHandler(LoginFailedException.class)
+    public ResponseEntity<ErrorResponse> handleLoginFailed(LoginFailedException e) {    // 로그인 실패 시 401 (누구인지 확인 못 함)
+        ErrorResponse body = new ErrorResponse(401, e.getMessage(), Map.of());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
+    }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> methodArgumentNotValid(MethodArgumentNotValidException e) {   // @Valid 검증 실패 시
