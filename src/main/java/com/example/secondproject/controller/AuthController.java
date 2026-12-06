@@ -9,4 +9,9 @@ public class AuthController {
     public String signupForm() {
         return "auth/signup";
     }
+
+    @GetMapping("/login")
+    public String loginForm() {
+        return "auth/login";
+    }
 }

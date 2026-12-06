@@ -1,0 +1,44 @@
+{{>layouts/header}}
+<form class="container">
+    <div class="mb-3">
+        <label class="form-label">이메일</label>
+        <input type="email" class="form-control" id="login-email">
+    </div>
+    <div class="mb-3">
+        <label class="form-label">비밀번호</label>
+        <input type="password" class="form-control" id="login-password">
+    </div>
+    <button type="button" class="btn btn-primary" id="login-btn">로그인</button>
+    <a href="/signup">회원가입</a>
+</form>
+
+<script>
+    {
+        document.querySelector('#login-btn').addEventListener("click", function() {
+            const request = {
+                email: document.querySelector("#login-email").value,
+                password: document.querySelector("#login-password").value
+            };
+            // 같은 사이트로 보내는 fetch라서 브라우저가 응답의 Set-Cookie를 자동으로 저장한다.
+            // 토큰은 HttpOnly라서 이 JS 코드로는 볼 수 없다 (의도한 동작).
+            fetch("/api/auth/login", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(request)
+            }).then(async response => {
+                if (!response.ok) {
+                    // 실패일 때만 ErrorResponse JSON이 온다.
+                    // 성공(204)은 본문이 비어 있어서 response.json()을 부르면 에러가 난다 → 실패할 때만 호출
+                    const body = await response.json();
+                    // 400이면 errors 맵의 메시지들, 401이면 message
+                    const detail = Object.values(body.errors || {}).join("\n");
+                    alert(detail || body.message);
+                    return;
+                }
+                alert("로그인되었습니다.");
+                window.location.href = "/articles";
+            });
+        });
+    }
+</script>
+{{>layouts/footer}}
